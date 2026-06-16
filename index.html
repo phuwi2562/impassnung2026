@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root{--green:#0f9f6e;--deep:#075f46;--blue:#0ea5e9;--bg:#eefbf6;--card:#fff;--text:#12312a;--muted:#64748b;--danger:#dc2626;--line:#dbeafe}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:'Sarabun',sans-serif;background:linear-gradient(160deg,#eafff5,#eef7ff);color:var(--text)}
+    .app{max-width:560px;margin:0 auto;min-height:100vh;padding:18px 14px 88px}
+    .hero{background:linear-gradient(135deg,var(--green),var(--blue));border-radius:24px;padding:22px;color:#fff;box-shadow:0 20px 45px #0f766e33;position:relative;overflow:hidden}
+    .hero:after{content:'+';position:absolute;right:22px;top:4px;font-size:92px;font-weight:800;opacity:.16}
+    .badge{display:inline-flex;background:#ffffff24;border:1px solid #ffffff55;border-radius:999px;padding:6px 12px;font-weight:800;font-size:13px}
+    .hero h1{font-size:24px;line-height:1.3;margin:14px 0 8px}
+    .hero p{margin:0;opacity:.94}
+    .tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:16px 0}
+    .tab{border:0;border-radius:14px;padding:12px 8px;font-weight:800;background:#fff;color:var(--deep);box-shadow:0 8px 25px #0f766e15;cursor:pointer}
+    .tab.active{background:var(--deep);color:#fff}
+    .card{background:#fffffff2;border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 12px 30px #0f172a12}
+    h2{font-size:22px;margin:0 0 8px}
+    h3{font-size:18px;margin:0 0 12px}
+    p{line-height:1.6}
+    .label{font-weight:800;margin:12px 0 8px}
+    .input,select,textarea{width:100%;border:1px solid #cbd5e1;border-radius:14px;padding:13px 14px;font:inherit;background:#fff}
+    textarea{min-height:92px;resize:vertical}
+    .rating{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:10px}
+    .rate input{position:absolute;opacity:0;pointer-events:none}
+    .rate span{display:flex;align-items:center;justify-content:center;height:44px;border-radius:12px;background:#f1f5f9;border:1px solid #cbd5e1;font-weight:800;cursor:pointer;transition:.15s}
+    .rate input:focus + span{outline:3px solid #7dd3fc}
+    .rate input:checked + span{background:linear-gradient(135deg,var(--green),var(--blue));color:white;border-color:transparent;transform:translateY(-1px)}
+    .question{padding:14px;border-radius:16px;background:#f8fafc;margin:12px 0;border:1px solid #e2e8f0}
+    .question small{color:var(--muted);display:block;margin-top:3px}
+    .btn{width:100%;border:0;border-radius:16px;padding:15px 18px;font:inherit;font-weight:900;color:#fff;background:linear-gradient(135deg,var(--green),var(--blue));box-shadow:0 12px 25px #0ea5e955;cursor:pointer}
+    .btn.secondary{background:linear-gradient(135deg,#334155,#0f172a)}
+    .btn:disabled{opacity:.62;cursor:not-allowed}
+    .success,.error{padding:14px;border-radius:14px;margin-top:12px;line-height:1.55}
+    .success{background:#dcfce7;color:#166534}
+    .error{background:#fee2e2;color:#991b1b}
+    .metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .metric{background:linear-gradient(180deg,#fff,#f8fafc);border:1px solid var(--line);border-radius:16px;padding:14px;min-height:100px}
+    .metric b{font-size:26px}
+    .admin-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 4px}
+    .btn.print{background:linear-gradient(135deg,#0f766e,#155e75)}
+    .btn.excel{background:linear-gradient(135deg,#15803d,#65a30d)}
+    .bar{height:12px;background:#e2e8f0;border-radius:999px;overflow:hidden}
+    .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--blue));border-radius:999px}
+    .hidden{display:none}
+    .list{font-size:14px}
+    .pill{display:inline-block;background:#ecfeff;color:#155e75;border-radius:999px;padding:4px 9px;font-weight:800;margin:3px}
+    .refresh-row{display:flex;gap:8px;align-items:center;margin-top:12px}
+    .status{font-size:13px;color:var(--muted);text-align:center;margin-top:8px;line-height:1.5}
+    .btn.mini{padding:12px 14px;border-radius:14px}
+    .foot{position:fixed;bottom:0;left:0;right:0;background:#ffffffdd;backdrop-filter:blur(10px);border-top:1px solid #e2e8f0;padding:10px;text-align:center;font-size:12px;color:#64748b}
+    @media (max-width:420px){.app{padding-left:10px;padding-right:10px}.hero h1{font-size:21px}.metrics,.admin-actions{grid-template-columns:1fr}.tabs{gap:6px}.tab{font-size:14px}}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <section class="hero">
+      <span class="badge">SMART HEALTH STATION</span>
+      <h1>แบบประเมินความพึงพอใจผู้รับบริการ</h1>
+      <p>สถานีสุขภาพชุมชน ตำบลบึงนาเรียง</p>
+    </section>
+
+    <div class="tabs">
+      <button class="tab active" type="button" onclick="showPage('form',this)">ประเมิน</button>
+      <button class="tab" type="button" onclick="showPage('login',this)">Admin</button>
+      <button class="tab" type="button" onclick="showPage('about',this)">เกณฑ์</button>
+    </div>
+
+    <section id="form" class="page card">
+      <h2>แบบประเมิน 7 ด้าน</h2>
+      <p>ระดับคะแนน 1 = น้อยที่สุด, 5 = มากที่สุด</p>
+      <form id="evalForm">
+        <div class="label">เพศ</div>
+        <select name="sex">
+          <option>ไม่ระบุ</option>
+          <option>ชาย</option>
+          <option>หญิง</option>
+          <option>อื่น ๆ</option>
+        </select>
+
+        <div class="label">ช่วงอายุ</div>
+        <select name="ageGroup">
+          <option>ต่ำกว่า 20 ปี</option>
+          <option>20-34 ปี</option>
+          <option>35-44 ปี</option>
+          <option>45-59 ปี</option>
+          <option>60 ปีขึ้นไป</option>
+        </select>
+
+        <div class="label">ประเภทบริการที่รับวันนี้</div>
+        <select name="serviceType">
+          <option>วัดความดันโลหิต</option>
+          <option>เจาะน้ำตาลปลายนิ้ว</option>
+          <option>ชั่งน้ำหนัก/วัดรอบเอว/BMI</option>
+          <option>ให้คำปรึกษาสุขภาพ</option>
+          <option>ติดตามกลุ่มเสี่ยง NCDs</option>
+          <option>บริการอื่น ๆ</option>
+        </select>
+
+        <div id="questions"></div>
+
+        <div class="question">
+          <b>โอกาสแนะนำบริการนี้ให้คนอื่น 0-10 คะแนน</b>
+          <select name="nps" class="input">
+            <option value="0">0</option>
+            <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
+            <option>6</option><option>7</option><option>8</option><option>9</option><option>10</option>
+          </select>
+        </div>
+
+        <div class="label">ข้อเสนอแนะเพิ่มเติม</div>
+        <textarea name="comment" placeholder="สิ่งที่ประทับใจ หรือสิ่งที่อยากให้ปรับปรุง"></textarea>
+        <br><br>
+        <button class="btn" id="submitBtn" type="submit">ส่งแบบประเมิน</button>
+        <div id="formMsg"></div>
+      </form>
+    </section>
+
+    <section id="login" class="page card hidden">
+      <h2>เข้าสู่ระบบ Admin</h2>
+      <div class="label">Username</div>
+      <input id="user" class="input" value="admin" autocomplete="username">
+      <div class="label">Password</div>
+      <input id="pass" type="password" class="input" placeholder="รหัสผ่าน" autocomplete="current-password">
+      <br><br>
+      <button class="btn secondary" type="button" onclick="adminLogin()">เข้าสู่ Dashboard</button>
+      <div id="loginMsg"></div>
+    </section>
+
+    <section id="dashboard" class="page hidden">
+      <div class="card">
+        <h2>Dashboard ความพึงพอใจ</h2>
+        <div class="admin-actions">
+          <button class="btn print" type="button" onclick="printSummaryReport()">พิมพ์รายงานสรุป</button>
+          <button class="btn excel" type="button" onclick="exportExcelFile()">ส่งออก Excel</button>
+        </div>
+        <div class="metrics">
+          <div class="metric">จำนวนแบบประเมิน<br><b id="mTotal">0</b> ชุด</div>
+          <div class="metric">คะแนนเฉลี่ย<br><b id="mAvg">0</b>/5</div>
+          <div class="metric">ร้อยละความพึงพอใจ<br><b id="mPercent">0%</b></div>
+          <div class="metric">NPS<br><b id="mNps">0</b></div>
+        </div>
+        <div id="dashboardMsg"></div>
+        <p><span class="pill" id="mLevel">-</span></p>
+      </div>
+
+      <div class="card">
+        <h3>คะแนนรายด้าน</h3>
+        <canvas id="dimChart"></canvas>
+        <div id="dimBars"></div>
+      </div>
+
+      <div class="card">
+        <h3>ประเภทบริการ</h3>
+        <canvas id="serviceChart"></canvas>
+      </div>
+
+      <div class="card">
+        <h3>ข้อเสนอแนะล่าสุด</h3>
+        <div id="comments" class="list"></div>
+      </div>
+
+      <div class="refresh-row">
+        <button id="refreshBtn" class="btn mini" type="button" onclick="loadDashboard(true)">รีเฟรชข้อมูลจาก Google Sheet</button>
+      </div>
+      <div id="refreshStatus" class="status">แหล่งข้อมูล: Google Sheet ID 1QrLz5F9chHC5PTaEftad_3skcHEHtLq4LbUKTII1EB4</div>
+    </section>
+
+    <section id="about" class="page card hidden">
+      <h2>เกณฑ์ประเมิน</h2>
+      <p>ครอบคลุม 7 มิติสำคัญ ได้แก่ การเข้าถึงบริการ กระบวนการ บุคลากร เครื่องมือ ระบบดิจิทัล ความเป็นส่วนตัว และภาพรวม</p>
+      <div class="list">
+        <b>แปลผลคะแนนเฉลี่ย</b><br>
+        4.50-5.00 ดีเยี่ยม<br>
+        3.50-4.49 ดี<br>
+        2.50-3.49 ปานกลาง<br>
+        1.50-2.49 ควรปรับปรุง<br>
+        1.00-1.49 ต้องเร่งพัฒนา
+      </div>
+    </section>
+  </div>
+
+  <div class="foot">Smart Health Station Digital App</div>
+
+  <script>
+    const dims = [
+      ['access','การเข้าถึงบริการ','เดินทางสะดวก เปิดให้บริการเหมาะสม ไม่รอนาน'],
+      ['process','กระบวนการให้บริการ','ขั้นตอนชัดเจน รวดเร็ว ได้รับคำอธิบายเข้าใจง่าย'],
+      ['staff','บุคลากร/อสม./จิตบริการ','สุภาพ เอาใจใส่ ให้คำแนะนำด้วยความเป็นมิตร'],
+      ['equipment','เครื่องมือและสถานที่','อุปกรณ์พร้อมใช้ สะอาด ปลอดภัย เหมาะสม'],
+      ['digital','ระบบ Smart Health Station / Digital','ระบบดิจิทัลใช้งานง่าย บันทึกข้อมูลเป็นประโยชน์'],
+      ['privacy','ความปลอดภัยและความเป็นส่วนตัว','คุ้มครองข้อมูลส่วนบุคคลและให้บริการอย่างเหมาะสม'],
+      ['overall','ความพึงพอใจภาพรวม','พึงพอใจต่อบริการโดยรวมของสถานีสุขภาพ']
+    ];
+
+    let dimChart;
+    let serviceChart;
+    let currentDashboard = null;
+
+    document.getElementById('questions').innerHTML = dims.map(d => `
+      <div class="question">
+        <b>${d[1]}</b>
+        <small>${d[2]}</small>
+        <div class="rating">
+          ${[1,2,3,4,5].map(n => `
+            <label class="rate">
+              <input required type="radio" name="${d[0]}" value="${n}">
+              <span>${n}</span>
+            </label>
+          `).join('')}
+        </div>
+      </div>
+    `).join('');
+
+    function showPage(id, btn) {
+      document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+      document.getElementById(id).classList.remove('hidden');
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+    }
+
+    document.getElementById('evalForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const btn = document.getElementById('submitBtn');
+      const msg = document.getElementById('formMsg');
+      btn.disabled = true;
+      btn.textContent = 'กำลังบันทึก...';
+      msg.innerHTML = '';
+
+      const data = Object.fromEntries(new FormData(e.target).entries());
+      google.script.run
+        .withSuccessHandler(res => {
+          btn.disabled = false;
+          btn.textContent = 'ส่งแบบประเมิน';
+          if (res && res.ok) {
+            e.target.reset();
+            msg.innerHTML = `<div class="success">บันทึกสำเร็จ ขอบคุณครับ/ค่ะ<br>คะแนนเฉลี่ย ${res.avg}/5 ระดับ ${res.level}</div>`;
+          } else {
+            msg.innerHTML = `<div class="error">${(res && res.message) || 'บันทึกข้อมูลไม่สำเร็จ'}</div>`;
+          }
+        })
+        .withFailureHandler(err => {
+          btn.disabled = false;
+          btn.textContent = 'ส่งแบบประเมิน';
+          msg.innerHTML = `<div class="error">บันทึกข้อมูลไม่สำเร็จ: ${err.message}</div>`;
+        })
+        .submitEvaluation(data);
+    });
+
+    function adminLogin() {
+      const msg = document.getElementById('loginMsg');
+      msg.innerHTML = '';
+      google.script.run
+        .withSuccessHandler(res => {
+          if (res && res.ok) {
+            showPage('dashboard');
+            loadDashboard(true);
+          } else {
+            msg.innerHTML = '<div class="error">Username หรือ Password ไม่ถูกต้อง</div>';
+          }
+        })
+        .withFailureHandler(err => {
+          msg.innerHTML = `<div class="error">เข้าสู่ระบบไม่สำเร็จ: ${err.message}</div>`;
+        })
+        .loginAdmin(document.getElementById('user').value, document.getElementById('pass').value);
+    }
+
+    function loadDashboard(showLoading) {
+      const btn = document.getElementById('refreshBtn');
+      const st = document.getElementById('refreshStatus');
+      if (showLoading && btn) {
+        btn.disabled = true;
+        btn.textContent = 'กำลังดึงข้อมูล...';
+      }
+      if (st) st.textContent = 'กำลังเชื่อมต่อ Google Sheet และประมวลผล Dashboard...';
+
+      google.script.run
+        .withSuccessHandler(d => {
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = 'รีเฟรชข้อมูลจาก Google Sheet';
+          }
+          renderDashboard(d || {});
+        })
+        .withFailureHandler(err => {
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = 'รีเฟรชข้อมูลจาก Google Sheet';
+          }
+          const dashboardMsg = document.getElementById('dashboardMsg');
+          if (dashboardMsg) {
+            dashboardMsg.innerHTML = `<div class="error">ดึงข้อมูล Dashboard ไม่สำเร็จ: ${err.message}</div>`;
+          }
+          if (st) st.innerHTML = `<span style="color:#991b1b">ดึงข้อมูลไม่สำเร็จ: ${err.message}</span>`;
+        })
+        .getDashboard();
+    }
+
+    function renderDashboard(d) {
+      currentDashboard = d || {};
+      const dashboardMsg = document.getElementById('dashboardMsg');
+      if (dashboardMsg) {
+        dashboardMsg.innerHTML = d.message ? `<div class="error">${d.message}</div>` : '';
+      }
+
+      const status = document.getElementById('refreshStatus');
+      if (status) {
+        status.textContent = `${d.message ? d.message + ' | ' : ''}อัปเดตล่าสุด: ${d.refreshedAt || '-'} | Sheet: ${d.sheetName || 'responses'}`;
+      }
+
+      document.getElementById('mTotal').textContent = d.total || 0;
+      document.getElementById('mAvg').textContent = d.avgScore || 0;
+      document.getElementById('mPercent').textContent = (d.percent || 0) + '%';
+      document.getElementById('mLevel').textContent = d.level || '-';
+      document.getElementById('mNps').textContent = d.npsScore || 0;
+
+      const byDim = d.byDim || [];
+      document.getElementById('dimBars').innerHTML = byDim.map(x => `
+        <p><b>${x.name}</b> ${x.avg}/5 (${x.percent}%) <span class="pill">${x.level}</span></p>
+        <div class="bar"><i style="width:${x.percent}%"></i></div>
+      `).join('');
+
+      const comments = d.comments && d.comments.length ? d.comments : ['ยังไม่มีข้อเสนอแนะ'];
+      document.getElementById('comments').innerHTML = comments.map(c => `<p>"${escapeHtml(c)}"</p>`).join('');
+
+      if (dimChart) dimChart.destroy();
+      dimChart = new Chart(document.getElementById('dimChart'), {
+        type: 'bar',
+        data: {
+          labels: byDim.map(x => x.name.replace(/^\d+\.\s*/, '')),
+          datasets: [{ label: 'คะแนนเฉลี่ย', data: byDim.map(x => x.avg), backgroundColor: '#0ea5e9' }]
+        },
+        options: { responsive: true, scales: { y: { min: 0, max: 5 } } }
+      });
+
+      if (serviceChart) serviceChart.destroy();
+      const serviceType = d.serviceType || {};
+      serviceChart = new Chart(document.getElementById('serviceChart'), {
+        type: 'doughnut',
+        data: {
+          labels: Object.keys(serviceType),
+          datasets: [{ data: Object.values(serviceType), backgroundColor: ['#0f9f6e','#0ea5e9','#f59e0b','#64748b','#14b8a6','#6366f1'] }]
+        },
+        options: { responsive: true }
+      });
+    }
+
+    function printSummaryReport() {
+      if (!currentDashboard || currentDashboard.total === undefined) {
+        loadDashboard(true);
+        alert('กำลังโหลดข้อมูล Dashboard กรุณากดพิมพ์รายงานอีกครั้งหลังข้อมูลแสดงครบ');
+        return;
+      }
+
+      const d = currentDashboard;
+      const reportWindow = window.open('', '_blank');
+      if (!reportWindow) {
+        alert('ไม่สามารถเปิดหน้าพิมพ์ได้ กรุณาอนุญาต Pop-up สำหรับเว็บแอพนี้');
+        return;
+      }
+
+      reportWindow.document.open();
+      reportWindow.document.write(buildReportHtml(d));
+      reportWindow.document.close();
+      reportWindow.focus();
+      setTimeout(() => reportWindow.print(), 500);
+    }
+
+    function exportExcelFile() {
+      const status = document.getElementById('refreshStatus');
+      if (status) status.textContent = 'กำลังเตรียมไฟล์ Excel...';
+
+      google.script.run
+        .withSuccessHandler(data => {
+          if (!data || !data.ok) {
+            alert((data && data.message) || 'ไม่สามารถส่งออก Excel ได้');
+            if (status) status.textContent = 'ส่งออก Excel ไม่สำเร็จ';
+            return;
+          }
+          downloadExcel(data);
+          if (status) status.textContent = `ส่งออก Excel แล้ว | ข้อมูลจากชีต: ${data.sheetName || '-'}`;
+        })
+        .withFailureHandler(err => {
+          alert('ส่งออก Excel ไม่สำเร็จ: ' + err.message);
+          if (status) status.textContent = 'ส่งออก Excel ไม่สำเร็จ: ' + err.message;
+        })
+        .getExportData();
+    }
+
+    function buildReportHtml(d) {
+      const byDimRows = (d.byDim || []).map(item => `
+        <tr>
+          <td>${escapeHtml(item.name)}</td>
+          <td class="num">${item.avg || 0}</td>
+          <td class="num">${item.percent || 0}%</td>
+          <td>${escapeHtml(item.level || '-')}</td>
+        </tr>
+      `).join('');
+
+      const serviceRows = objectToTableRows(d.serviceType || {});
+      const ageRows = objectToTableRows(d.ageGroup || {});
+      const commentRows = (d.comments && d.comments.length ? d.comments : ['-'])
+        .map((comment, index) => `<tr><td class="num">${index + 1}</td><td>${escapeHtml(comment)}</td></tr>`)
+        .join('');
+
+      return `<!DOCTYPE html>
+        <html lang="th">
+        <head>
+          <meta charset="UTF-8">
+          <title>รายงานสรุปผลการประเมินความพึงพอใจ</title>
+          <style>
+            @page{size:A4;margin:16mm}
+            *{box-sizing:border-box}
+            body{font-family:'Sarabun','Tahoma',sans-serif;color:#12312a;margin:0;background:#fff;font-size:14px}
+            .report{max-width:190mm;margin:0 auto}
+            .header{border-bottom:4px solid #0f766e;padding-bottom:12px;margin-bottom:16px;text-align:center}
+            .seal{width:58px;height:58px;border:3px solid #0f766e;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 8px;color:#0f766e;font-size:30px;font-weight:800}
+            h1{font-size:22px;margin:0 0 6px}
+            h2{font-size:17px;margin:0;color:#155e75}
+            .meta{margin-top:8px;color:#475569}
+            .summary{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
+            .box{border:1px solid #cbd5e1;border-radius:8px;padding:10px;background:#f8fafc;min-height:72px}
+            .box b{font-size:24px;color:#075f46}
+            table{width:100%;border-collapse:collapse;margin:10px 0 16px}
+            th,td{border:1px solid #cbd5e1;padding:7px 8px;vertical-align:top}
+            th{background:#e6f7f1;color:#064e3b;text-align:left}
+            .num{text-align:center;white-space:nowrap}
+            .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+            .section-title{font-weight:800;font-size:16px;color:#075f46;margin-top:14px}
+            .note{line-height:1.65;text-indent:2em;margin:8px 0 14px}
+            .signatures{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:30px}
+            .sig{text-align:center;padding-top:24px}
+            .line{border-bottom:1px dotted #334155;height:28px;margin:0 20px 6px}
+            .small{font-size:12px;color:#64748b}
+            @media print{.no-print{display:none}.summary,.grid2,.signatures{break-inside:avoid}body{font-size:13px}}
+          </style>
+        </head>
+        <body>
+          <div class="report">
+            <div class="header">
+              <div class="seal">+</div>
+              <h1>รายงานสรุปผลการประเมินความพึงพอใจของผู้ใช้บริการ</h1>
+              <h2>สถานีสุขภาพ วัดมุจรินทร์ บ้านหนองบัว หมู่ที่ 6 ตำบลบึงนาเรียง</h2>
+              <div class="meta">แหล่งข้อมูล: Google Sheet (${escapeHtml(d.sheetName || '-')}) | อัปเดตล่าสุด ${escapeHtml(d.refreshedAt || '-')}</div>
+            </div>
+
+            <div class="summary">
+              <div class="box">จำนวนแบบประเมิน<br><b>${d.total || 0}</b> ชุด</div>
+              <div class="box">คะแนนเฉลี่ย<br><b>${d.avgScore || 0}</b>/5</div>
+              <div class="box">ร้อยละความพึงพอใจ<br><b>${d.percent || 0}%</b></div>
+              <div class="box">ระดับผลประเมิน<br><b>${escapeHtml(d.level || '-')}</b></div>
+            </div>
+
+            <p class="note">
+              สรุปผลการประเมินความพึงพอใจของผู้ใช้บริการสถานีสุขภาพ วัดมุจรินทร์ บ้านหนองบัว หมู่ที่ 6 ตำบลบึงนาเรียง
+              พบว่ามีผู้ตอบแบบประเมินจำนวน ${d.total || 0} ชุด ได้คะแนนเฉลี่ย ${d.avgScore || 0} จาก 5 คะแนน
+              คิดเป็นร้อยละ ${d.percent || 0} อยู่ในระดับ ${escapeHtml(d.level || '-')}
+            </p>
+
+            <div class="section-title">ผลคะแนนรายด้าน</div>
+            <table>
+              <thead><tr><th>ประเด็นประเมิน</th><th class="num">คะแนนเฉลี่ย</th><th class="num">ร้อยละ</th><th>ระดับ</th></tr></thead>
+              <tbody>${byDimRows}</tbody>
+            </table>
+
+            <div class="grid2">
+              <div>
+                <div class="section-title">ประเภทบริการ</div>
+                <table><thead><tr><th>ประเภทบริการ</th><th class="num">จำนวน</th></tr></thead><tbody>${serviceRows}</tbody></table>
+              </div>
+              <div>
+                <div class="section-title">ช่วงอายุผู้รับบริการ</div>
+                <table><thead><tr><th>ช่วงอายุ</th><th class="num">จำนวน</th></tr></thead><tbody>${ageRows}</tbody></table>
+              </div>
+            </div>
+
+            <div class="section-title">ข้อเสนอแนะล่าสุด</div>
+            <table><thead><tr><th class="num">ลำดับ</th><th>ข้อเสนอแนะ</th></tr></thead><tbody>${commentRows}</tbody></table>
+
+            <div class="signatures">
+              <div class="sig">
+                <div class="line"></div>
+                <div>(............................................................)</div>
+                <div>ผู้จัดทำรายงาน</div>
+                <div class="small">วันที่ ........../........../..........</div>
+              </div>
+              <div class="sig">
+                <div class="line"></div>
+                <div>(............................................................)</div>
+                <div>ผู้รับรองรายงาน</div>
+                <div class="small">ตำแหน่ง ............................................................</div>
+              </div>
+            </div>
+          </div>
+        </body>
+        </html>`;
+    }
+
+    function downloadExcel(data) {
+      const summary = data.dashboard || {};
+      const dimRows = (summary.byDim || []).map(item => `
+        <tr><td>${escapeHtml(item.name)}</td><td>${item.avg || 0}</td><td>${item.percent || 0}%</td><td>${escapeHtml(item.level || '-')}</td></tr>
+      `).join('');
+      const headerRow = data.headers.map(h => `<th>${escapeHtml(h)}</th>`).join('');
+      const dataRows = data.rows.map(row => `<tr>${row.map(cell => `<td>${escapeHtml(cell)}</td>`).join('')}</tr>`).join('');
+      const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"></head><body>
+        <h2>รายงานสรุปผลการประเมินความพึงพอใจ</h2>
+        <p>สถานีสุขภาพ วัดมุจรินทร์ บ้านหนองบัว หมู่ที่ 6 ตำบลบึงนาเรียง</p>
+        <table border="1">
+          <tr><th>จำนวนแบบประเมิน</th><td>${summary.total || 0}</td><th>คะแนนเฉลี่ย</th><td>${summary.avgScore || 0}</td></tr>
+          <tr><th>ร้อยละความพึงพอใจ</th><td>${summary.percent || 0}%</td><th>ระดับ</th><td>${escapeHtml(summary.level || '-')}</td></tr>
+          <tr><th>NPS</th><td>${summary.npsScore || 0}</td><th>ส่งออกเมื่อ</th><td>${escapeHtml(data.exportedAt || '')}</td></tr>
+        </table>
+        <br>
+        <table border="1"><tr><th>ประเด็นประเมิน</th><th>คะแนนเฉลี่ย</th><th>ร้อยละ</th><th>ระดับ</th></tr>${dimRows}</table>
+        <br>
+        <table border="1"><thead><tr>${headerRow}</tr></thead><tbody>${dataRows}</tbody></table>
+      </body></html>`;
+
+      const blob = new Blob(['\ufeff', html], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `รายงานความพึงพอใจ_สถานีสุขภาพ_${new Date().toISOString().slice(0,10)}.xls`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    function objectToTableRows(obj) {
+      const entries = Object.entries(obj || {});
+      if (!entries.length) return '<tr><td>-</td><td class="num">0</td></tr>';
+      return entries.map(([label, value]) => `<tr><td>${escapeHtml(label)}</td><td class="num">${value}</td></tr>`).join('');
+    }
+
+    function escapeHtml(value) {
+      return String(value || '').replace(/[&<>"']/g, ch => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#039;'
+      }[ch]));
+    }
+  </script>
+</body>
+</html>
